@@ -2,7 +2,6 @@
   "type": "minecraft:gift",
   "pools": [
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
@@ -38,7 +37,6 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": 2.0,
               "function": "minecraft:set_count"
             },
@@ -92,7 +90,6 @@
               "function": "minecraft:set_components"
             },
             {
-              "add": false,
               "enchantments": {
                 "minecraft:efficiency": 5.0,
                 "minecraft:mending": 1.0,

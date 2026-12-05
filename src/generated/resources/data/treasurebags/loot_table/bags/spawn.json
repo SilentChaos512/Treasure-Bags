@@ -2,7 +2,6 @@
   "type": "minecraft:gift",
   "pools": [
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
@@ -24,7 +23,6 @@
       "rolls": 1.0
     },
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
@@ -46,7 +44,6 @@
       "rolls": 1.0
     },
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
@@ -68,13 +65,11 @@
       "rolls": 1.0
     },
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": 16.0,
               "function": "minecraft:set_count"
             }
@@ -85,7 +80,6 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": 16.0,
               "function": "minecraft:set_count"
             }
@@ -96,7 +90,6 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": 16.0,
               "function": "minecraft:set_count"
             }
@@ -107,7 +100,6 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": 16.0,
               "function": "minecraft:set_count"
             }
@@ -118,7 +110,6 @@
       "rolls": 1.0
     },
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:tag",
@@ -129,13 +120,11 @@
       "rolls": 1.0
     },
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": 10.0,
               "function": "minecraft:set_count"
             }
@@ -146,7 +135,6 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": 8.0,
               "function": "minecraft:set_count"
             }
@@ -157,7 +145,6 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": 8.0,
               "function": "minecraft:set_count"
             }
@@ -168,13 +155,11 @@
       "rolls": 1.0
     },
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "functions": [
             {
-              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 32.0,
