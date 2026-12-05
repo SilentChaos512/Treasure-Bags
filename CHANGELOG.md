@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [26.2-1.12.0] - 2026-12-05
+## [26.2-1.11.0] - 2026-12-05
 - Updated to NeoForge 26.2 (requires Silent Lib 12.0.0+)
 - The nature bag now uses the `c:flowers` item tag, since `minecraft:flowers` was removed
 
