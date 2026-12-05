@@ -9,14 +9,14 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLDedicatedServerSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.silentchaos512.treasurebags.client.BagColorTintSource;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.silentchaos512.lib.event.InitialSpawnItems;
 import net.silentchaos512.lib.util.LootUtils;
 import net.silentchaos512.treasurebags.command.TreasureBagsCommand;
 import net.silentchaos512.treasurebags.data.DataGenerators;
-import net.silentchaos512.treasurebags.item.TreasureBagItem;
 import net.silentchaos512.treasurebags.setup.*;
 
 import java.util.Collections;
@@ -41,7 +41,7 @@ class SideProxy {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        InitialSpawnItems.add(STARTING_INVENTORY.location(), p -> {
+        InitialSpawnItems.addItems(STARTING_INVENTORY.identifier(), p -> {
             if (p instanceof ServerPlayer) {
                 return LootUtils.gift(STARTING_INVENTORY, (ServerPlayer) p);
             }
@@ -49,8 +49,8 @@ class SideProxy {
         });
     }
 
-    private void onAddReloadListener(AddReloadListenerEvent event) {
-        event.addListener(TbRegistries.BAG_TYPE);
+    private void onAddReloadListener(AddServerReloadListenersEvent event) {
+        event.addListener(TreasureBags.getId("bag_types"), TbRegistries.BAG_TYPE);
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
@@ -61,14 +61,14 @@ class SideProxy {
         Client(IEventBus modEventBus) {
             super(modEventBus);
             modEventBus.addListener(this::clientSetup);
-            modEventBus.addListener(this::onItemColors);
+            modEventBus.addListener(this::onRegisterItemTintSources);
         }
 
         private void clientSetup(FMLClientSetupEvent event) {
         }
 
-        private void onItemColors(RegisterColorHandlersEvent.Item event) {
-            event.register(TreasureBagItem::getColor, TbItems.TREASURE_BAG);
+        private void onRegisterItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
+            event.register(TreasureBags.getId("bag_color"), BagColorTintSource.MAP_CODEC);
         }
     }
 

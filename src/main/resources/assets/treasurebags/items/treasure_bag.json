@@ -1,0 +1,20 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "treasurebags:item/treasure_bag",
+    "tints": [
+      {
+        "type": "treasurebags:bag_color",
+        "layer": 0
+      },
+      {
+        "type": "treasurebags:bag_color",
+        "layer": 1
+      },
+      {
+        "type": "treasurebags:bag_color",
+        "layer": 2
+      }
+    ]
+  }
+}

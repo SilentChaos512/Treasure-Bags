@@ -2,15 +2,13 @@ package net.silentchaos512.treasurebags.loot;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.silentchaos512.treasurebags.TreasureBags;
 import net.silentchaos512.treasurebags.item.TreasureBagItem;
-import net.silentchaos512.treasurebags.setup.TbLoot;
 import net.silentchaos512.treasurebags.setup.TbRegistries;
 
 import java.util.List;
@@ -19,19 +17,19 @@ public final class SetBagTypeFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetBagTypeFunction> CODEC = RecordCodecBuilder.mapCodec(
             instance -> commonFields(instance)
                     .and(
-                            ResourceLocation.CODEC.fieldOf("bag_type").forGetter(f -> f.typeId)
+                            Identifier.CODEC.fieldOf("bag_type").forGetter(f -> f.typeId)
                     )
                     .apply(instance, SetBagTypeFunction::new)
     );
 
-    private final ResourceLocation typeId;
+    private final Identifier typeId;
 
-    private SetBagTypeFunction(List<LootItemCondition> conditions, ResourceLocation typeId) {
+    private SetBagTypeFunction(List<LootItemCondition> conditions, Identifier typeId) {
         super(conditions);
         this.typeId = typeId;
     }
 
-    public static LootItemConditionalFunction.Builder<?> builder(ResourceLocation bagTypeId) {
+    public static LootItemConditionalFunction.Builder<?> builder(Identifier bagTypeId) {
         return simpleBuilder(conditions -> new SetBagTypeFunction(conditions, bagTypeId));
     }
 
@@ -46,7 +44,7 @@ public final class SetBagTypeFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType<SetBagTypeFunction> getType() {
-        return TbLoot.SET_BAG_TYPE.get();
+    public MapCodec<SetBagTypeFunction> codec() {
+        return CODEC;
     }
 }

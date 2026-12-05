@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [26.1.2-1.11.0] - 2026-12-05
+- Updated to NeoForge 26.1.2 (requires Silent Lib 11.2.0+)
+- Treasure bag colors now use a custom item tint source (`treasurebags:bag_color`) in the client item definition
+### Fixed
+- The `treasurebags:bag` ingredient type not returning its type
+
 ## [1.21.1-1.10.1] - 2026-02-13
 ### Added
 - A new config option, `mobsDropBagsWhenKilled`, which will prevent all treasure bags from dropping on mob kills

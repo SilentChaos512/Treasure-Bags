@@ -1,6 +1,6 @@
 package net.silentchaos512.treasurebags;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -8,7 +8,6 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.fml.loading.FMLLoader;
 import net.silentchaos512.treasurebags.setup.TbItems;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -30,7 +29,7 @@ public final class TreasureBags {
 
     public TreasureBags(IEventBus modEventBus, ModContainer modContainer) {
         INSTANCE = this;
-        PROXY = FMLEnvironment.dist == Dist.CLIENT
+        PROXY = FMLEnvironment.getDist() == Dist.CLIENT
                 ? new SideProxy.Client(modEventBus)
                 : new SideProxy.Server(modEventBus);
 
@@ -47,22 +46,22 @@ public final class TreasureBags {
     }
 
     public static boolean isDevBuild() {
-        return "NONE".equals(getVersion()) || !FMLLoader.isProduction();
+        return "NONE".equals(getVersion()) || !FMLEnvironment.isProduction();
     }
 
-    public static ResourceLocation getId(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier getId(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     @Nullable
-    public static ResourceLocation getIdWithDefaultNamespace(String name) {
+    public static Identifier getIdWithDefaultNamespace(String name) {
         if (name.contains(":")) {
-            return ResourceLocation.tryParse(name);
+            return Identifier.tryParse(name);
         }
-        return ResourceLocation.tryParse(MOD_ID + ":" + name);
+        return Identifier.tryParse(MOD_ID + ":" + name);
     }
 
-    public static String shortenId(@Nullable ResourceLocation id) {
+    public static String shortenId(@Nullable Identifier id) {
         if (id == null) {
             return "null";
         }
