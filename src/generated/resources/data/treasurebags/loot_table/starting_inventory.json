@@ -5,16 +5,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "bag_type": "treasurebags:spawn",
-              "function": "treasurebags:set_bag_type"
-            }
-          ],
+          "modifier": {
+            "type": "treasurebags:set_bag_type",
+            "bag_type": "treasurebags:spawn"
+          },
           "name": "treasurebags:treasure_bag"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "treasurebags:starting_inventory"

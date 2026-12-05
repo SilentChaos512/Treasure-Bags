@@ -3,6 +3,7 @@ package net.silentchaos512.treasurebags.loot;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -16,6 +17,7 @@ import net.silentchaos512.treasurebags.lib.BagType;
 import net.silentchaos512.treasurebags.setup.TbRegistries;
 
 import java.util.List;
+import java.util.Optional;
 
 public class SelectBagByRarity extends LootItemConditionalFunction {
     public static final MapCodec<SelectBagByRarity> CODEC = RecordCodecBuilder.mapCodec(
@@ -28,7 +30,7 @@ public class SelectBagByRarity extends LootItemConditionalFunction {
 
     private final Rarity rarity;
 
-    public SelectBagByRarity(List<LootItemCondition> conditions, Rarity rarity) {
+    public SelectBagByRarity(Optional<Holder<LootItemCondition>> conditions, Rarity rarity) {
         super(conditions);
         this.rarity = rarity;
     }
@@ -39,7 +41,7 @@ public class SelectBagByRarity extends LootItemConditionalFunction {
 
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
-        Entity entity = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
+        Entity entity = context.getOptional(LootContextParams.THIS_ENTITY);
         if (entity == null) return ItemStack.EMPTY;
 
         List<BagType> list = TbRegistries.BAG_TYPE.stream()

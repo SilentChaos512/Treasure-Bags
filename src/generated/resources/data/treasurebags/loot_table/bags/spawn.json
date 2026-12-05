@@ -5,173 +5,157 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_name",
+              "type": "minecraft:set_name",
               "name": "Crude Stone Axe"
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_damage": 72
-              },
-              "function": "minecraft:set_components"
+              }
             }
           ],
           "name": "minecraft:stone_axe"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_name",
+              "type": "minecraft:set_name",
               "name": "Crude Stone Pickaxe"
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_damage": 72
-              },
-              "function": "minecraft:set_components"
+              }
             }
           ],
           "name": "minecraft:stone_pickaxe"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_name",
+              "type": "minecraft:set_name",
               "name": "Crude Stone Shovel"
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_damage": 72
-              },
-              "function": "minecraft:set_components"
+              }
             }
           ],
           "name": "minecraft:stone_shovel"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": 16.0,
-              "function": "minecraft:set_count"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 16
+          },
           "name": "minecraft:oak_log"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": 16.0,
-              "function": "minecraft:set_count"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 16
+          },
           "name": "minecraft:spruce_log"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": 16.0,
-              "function": "minecraft:set_count"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 16
+          },
           "name": "minecraft:birch_log"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": 16.0,
-              "function": "minecraft:set_count"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 16
+          },
           "name": "minecraft:jungle_log"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:tag",
           "expand": true,
-          "name": "minecraft:beds"
+          "items": "#minecraft:beds"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": 10.0,
-              "function": "minecraft:set_count"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 10
+          },
           "name": "minecraft:apple"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": 8.0,
-              "function": "minecraft:set_count"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 8
+          },
           "name": "minecraft:bread"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": 8.0,
-              "function": "minecraft:set_count"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 8
+          },
           "name": "minecraft:chicken"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 32.0,
-                "min": 16.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 32,
+              "min": 16
             }
-          ],
+          },
           "name": "minecraft:torch"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "treasurebags:bags/spawn"

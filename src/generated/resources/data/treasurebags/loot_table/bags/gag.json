@@ -5,43 +5,37 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_name",
-              "name": "Franz"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_name",
+            "name": "Franz"
+          },
           "name": "minecraft:hopper"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_name",
-              "name": "Loginar Egg?"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_name",
+            "name": "Loginar Egg?"
+          },
           "name": "minecraft:light_blue_glazed_terracotta"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_name",
-              "name": "Larry's Wool"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_name",
+            "name": "Larry's Wool"
+          },
           "name": "minecraft:pink_wool"
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "count": 2.0,
-              "function": "minecraft:set_count"
+              "type": "minecraft:set_count",
+              "count": 2
             },
             {
-              "function": "minecraft:set_name",
+              "type": "minecraft:set_name",
               "name": "Drumsticks"
             }
           ],
@@ -49,60 +43,56 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_lore",
-              "lore": [
-                "You're too good to need this, right?"
-              ],
-              "mode": "append"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_lore",
+            "lore": [
+              "You're too good to need this, right?"
+            ],
+            "mode": "append"
+          },
           "name": "minecraft:recovery_compass"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_lore",
-              "lore": [
-                "Choo Choo!"
-              ],
-              "mode": "append"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_lore",
+            "lore": [
+              "Choo Choo!"
+            ],
+            "mode": "append"
+          },
           "name": "minecraft:furnace_minecart"
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_lore",
+              "type": "minecraft:set_lore",
               "lore": [
                 "Don't blink"
               ],
               "mode": "append"
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_damage": 1
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_enchantments",
               "enchantments": {
-                "minecraft:efficiency": 5.0,
-                "minecraft:mending": 1.0,
-                "minecraft:silk_touch": 1.0,
-                "minecraft:unbreaking": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+                "minecraft:efficiency": 5,
+                "minecraft:mending": 1,
+                "minecraft:silk_touch": 1,
+                "minecraft:unbreaking": 3
+              }
             }
           ],
           "name": "minecraft:golden_pickaxe"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "treasurebags:bags/gag"

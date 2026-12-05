@@ -3,6 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [26.3-1.13.0] - 2026-12-05
+- Updated to NeoForge 26.3 (requires Silent Lib 13.0.0+)
+- Loot tables and the `bag_drops` loot modifier use the new 26.3 formats
+- The config is now a "synced" config (`ModConfig.Type.SERVER` was removed). It is stored as `treasurebags-synced.toml` in the global config folder and can be overridden per world in the `syncedconfig` folder
+
 ## [26.2-1.12.0] - 2026-12-05
 - Updated to NeoForge 26.2 (requires Silent Lib 12.0.0+)
 - The nature bag now uses the `c:flowers` item tag, since `minecraft:flowers` was removed

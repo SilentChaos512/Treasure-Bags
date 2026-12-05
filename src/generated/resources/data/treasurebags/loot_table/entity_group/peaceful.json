@@ -2,11 +2,9 @@
   "type": "minecraft:entity",
   "pools": [
     {
-      "conditions": [
-        {
-          "condition": "minecraft:killed_by_player"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      },
       "entries": [
         {
           "type": "minecraft:empty",
@@ -14,28 +12,24 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "treasurebags:select_bag_by_rarity",
-              "rarity": "common"
-            }
-          ],
+          "modifier": {
+            "type": "treasurebags:select_bag_by_rarity",
+            "rarity": "common"
+          },
           "name": "treasurebags:treasure_bag",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "treasurebags:select_bag_by_rarity",
-              "rarity": "uncommon"
-            }
-          ],
+          "modifier": {
+            "type": "treasurebags:select_bag_by_rarity",
+            "rarity": "uncommon"
+          },
           "name": "treasurebags:treasure_bag",
           "weight": 6
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "treasurebags:entity_group/peaceful"

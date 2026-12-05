@@ -34,6 +34,7 @@ class SideProxy {
         EntityGroups.init();
 
         modEventBus.addListener(DataGenerators::gatherData);
+        modEventBus.addListener(DataGenerators::gatherRegistryEntries);
         modEventBus.addListener(this::commonSetup);
 
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListener);

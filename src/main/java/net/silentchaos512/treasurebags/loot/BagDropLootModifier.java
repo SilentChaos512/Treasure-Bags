@@ -4,6 +4,7 @@ import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,7 @@ import net.silentchaos512.treasurebags.TreasureBags;
 import net.silentchaos512.treasurebags.setup.EntityGroups;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 public class BagDropLootModifier extends LootModifier {
@@ -26,7 +28,7 @@ public class BagDropLootModifier extends LootModifier {
             )
     );
 
-    public BagDropLootModifier(LootItemCondition[] conditionsIn, int priority) {
+    public BagDropLootModifier(Optional<Holder<LootItemCondition>> conditionsIn, int priority) {
         super(conditionsIn, priority);
     }
 
@@ -42,7 +44,7 @@ public class BagDropLootModifier extends LootModifier {
                 return generatedLoot;
         }
 
-        Entity thisEntity = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
+        Entity thisEntity = context.getOptional(LootContextParams.THIS_ENTITY);
         if (thisEntity == null) {
             return generatedLoot;
         }

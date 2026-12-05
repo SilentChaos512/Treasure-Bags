@@ -34,7 +34,7 @@ public final class TreasureBags {
                 : new SideProxy.Server(modEventBus);
 
         modEventBus.addListener(TbItems::onBuildContentsOfCreativeTabs);
-        modContainer.registerConfig(ModConfig.Type.SERVER, Config.Common.spec);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, Config.Common.spec);
     }
 
     public static String getVersion() {

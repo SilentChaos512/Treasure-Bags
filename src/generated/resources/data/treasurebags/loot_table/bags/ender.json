@@ -23,7 +23,7 @@
           "name": "minecraft:ender_chest"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
@@ -52,7 +52,7 @@
           "name": "minecraft:chorus_flower"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "treasurebags:bags/ender"

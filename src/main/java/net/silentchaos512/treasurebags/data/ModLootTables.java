@@ -1,21 +1,15 @@
 package net.silentchaos512.treasurebags.data;
 
-import com.google.common.collect.ImmutableList;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.loot.EntityLootSubProvider;
-import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.data.loot.LootTableProvider.SubProviderEntry;
 import net.minecraft.data.loot.LootTableSubProvider;
-import net.minecraft.data.loot.packs.VanillaLootTableProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
@@ -24,15 +18,15 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.ValidationContextSource;
 import net.minecraft.world.level.storage.loot.entries.*;
 import net.minecraft.world.level.storage.loot.functions.*;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.data.event.DatapackRegistryGatherer;
 import net.silentchaos512.treasurebags.lib.Const;
 import net.silentchaos512.treasurebags.lib.StandardEntityGroups;
 import net.silentchaos512.treasurebags.loot.SelectBagByRarity;
@@ -41,40 +35,27 @@ import net.silentchaos512.treasurebags.setup.TbItems;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
-import java.util.Collections;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.BiConsumer;
 
-public class ModLootTables extends LootTableProvider {
-    public ModLootTables(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(
-                packOutput,
-                Collections.emptySet(),
-                VanillaLootTableProvider.create(packOutput, lookupProvider).getTables(),
-                lookupProvider
-        );
-    }
+/**
+ * Loot tables are a reloadable datapack registry as of 26.3, so they are gathered in
+ * {@link net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent} instead of being a standalone provider.
+ */
+public final class ModLootTables {
+    private ModLootTables() {}
 
-    @Override
-    public List<SubProviderEntry> getTables() {
-        return ImmutableList.of(
+    public static DatapackRegistryGatherer gather(DatapackRegistryGatherer gatherer) {
+        return gatherer.lootTable(
                 new SubProviderEntry(Entities::new, LootContextParamSets.ENTITY),
                 new SubProviderEntry(Gifts::new, LootContextParamSets.GIFT)
         );
     }
 
-    @Override
-    protected void validate(WritableRegistry<LootTable> writableregistry, ValidationContextSource validationcontext, ProblemReporter.Collector problemreporter$collector) {
-        // Don't validate against built-in tables
-    }
-
-    private static LootPoolSingletonContainer.Builder<?> treasureBag(Identifier bagType) {
+    private static UniformContainerBase.Builder<?> treasureBag(Identifier bagType) {
         return LootItem.lootTableItem(TbItems.TREASURE_BAG)
                 .apply(SetBagTypeFunction.builder(bagType));
     }
 
-    private static LootPoolSingletonContainer.Builder<?> bagOfRarity(Rarity rarity) {
+    private static UniformContainerBase.Builder<?> bagOfRarity(Rarity rarity) {
         return LootItem.lootTableItem(TbItems.TREASURE_BAG)
                 .apply(SelectBagByRarity.builder(rarity));
     }
@@ -85,48 +66,54 @@ public class ModLootTables extends LootTableProvider {
     }
 
     private static LootItemConditionalFunction.Builder<?> setCount(int count) {
-        return SetItemCountFunction.setCount(ConstantValue.exactly(count));
+        return SetItemCountFunction.setCount(ContextIntProviders.exactly(count));
     }
 
     private static LootItemConditionalFunction.Builder<?> setCount(int min, int max) {
-        return SetItemCountFunction.setCount(UniformGenerator.between(min, max));
+        return SetItemCountFunction.setCount(ContextIntProviders.between(min, max));
     }
 
     private static class Gifts implements LootTableSubProvider {
-        private final HolderLookup.Provider registries;
+        private final LootTableSubProvider.Context output;
+        private final HolderGetter<Item> items;
 
-        public Gifts(HolderLookup.Provider registries) {
-            this.registries = registries;
+        public Gifts(LootTableSubProvider.Context output) {
+            this.output = output;
+            this.items = output.lookup(Registries.ITEM);
+        }
+
+        private UniformContainerBase.Builder<?> expandTag(TagKey<Item> tag) {
+            return TagEntry.expandTag(this.items.getOrThrow(tag));
         }
 
         @Override
-        public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.STARTING_INVENTORY, LootTable.lootTable()
+        public void run() {
+            this.output.accept(Const.LootTables.STARTING_INVENTORY, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .add(treasureBag(Const.Bags.SPAWN))
                     )
             );
 
-            generateSpawnBag(consumer);
+            generateSpawnBag();
 
-            generateDungeonBag(consumer);
-            generateEnderBag(consumer);
-            generateFoodBag(consumer);
-            generateGagBag(consumer);
-            generateIngotsBag(consumer);
-            generateLiteracyBag(consumer);
-            generateNatureBag(consumer);
-            generateNetherBag(consumer);
-            generateOceanBag(consumer);
-            generatePlayerBag(consumer);
-            generateSticksAndStonesBag(consumer);
+            generateDungeonBag();
+            generateEnderBag();
+            generateFoodBag();
+            generateGagBag();
+            generateIngotsBag();
+            generateLiteracyBag();
+            generateNatureBag();
+            generateNetherBag();
+            generateOceanBag();
+            generatePlayerBag();
+            generateSticksAndStonesBag();
 
-            generateDefaultBag(consumer);
-            generateTestBag(consumer);
+            generateDefaultBag();
+            generateTestBag();
         }
 
-        private static void generateSpawnBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_SPAWN, LootTable.lootTable()
+        private void generateSpawnBag() {
+            this.output.accept(Const.LootTables.BAGS_SPAWN, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .add(lootItem(Items.STONE_AXE)
                                     .apply(setName(Component.literal("Crude Stone Axe")))
@@ -160,7 +147,7 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .add(TagEntry.expandTag(ItemTags.BEDS))
+                            .add(expandTag(ItemTags.BEDS))
                     )
                     .withPool(LootPool.lootPool()
                             .add(lootItem(Items.APPLE)
@@ -181,19 +168,19 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private static void generateDungeonBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_DUNGEON, LootTable.lootTable()
+        private void generateDungeonBag() {
+            this.output.accept(Const.LootTables.BAGS_DUNGEON, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .add(NestedLootTable.lootTableReference(BuiltInLootTables.SIMPLE_DUNGEON))
+                            .add(NestedLootTable.lootTableReference(this.output.lookup(Registries.LOOT_TABLE).getOrThrow(BuiltInLootTables.SIMPLE_DUNGEON)))
                     )
             );
         }
 
-        private static void generateEnderBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_ENDER, LootTable.lootTable()
+        private void generateEnderBag() {
+            this.output.accept(Const.LootTables.BAGS_ENDER, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
-                            .setBonusRolls(UniformGenerator.between(0, 1))
+                            .setRolls(ContextIntProviders.exactly(1))
+                            .setBonusRolls(ContextFloatProviders.between(0, 1))
                             .add(lootItem(Items.ENDER_PEARL)
                                     .setWeight(20)
                             )
@@ -205,7 +192,7 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(lootItem(Items.GRASS_BLOCK)
                                     .setWeight(8)
                             )
@@ -225,10 +212,10 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private static void generateFoodBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_FOOD, LootTable.lootTable()
+        private void generateFoodBag() {
+            this.output.accept(Const.LootTables.BAGS_FOOD, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(UniformGenerator.between(2, 3))
+                            .setRolls(ContextIntProviders.between(2, 3))
                             .add(lootItem(Items.COOKED_COD)
                                     .setWeight(10)
                                     .apply(setCount(2, 4))
@@ -264,9 +251,9 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private void generateGagBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            HolderLookup.RegistryLookup<Enchantment> registrylookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-            consumer.accept(Const.LootTables.BAGS_GAG, LootTable.lootTable()
+        private void generateGagBag() {
+            HolderGetter<Enchantment> registrylookup = this.output.lookup(Registries.ENCHANTMENT);
+            this.output.accept(Const.LootTables.BAGS_GAG, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .add(lootItem(Items.HOPPER)
                                     .apply(setName(Component.literal("Franz")))
@@ -291,21 +278,21 @@ public class ModLootTables extends LootTableProvider {
                                     .apply(SetLoreFunction.setLore().addLine(Component.literal("Don't blink")))
                                     .apply(SetComponentsFunction.setComponent(DataComponents.MAX_DAMAGE, 1))
                                     .apply(new SetEnchantmentsFunction.Builder()
-                                            .withEnchantment(registrylookup.getOrThrow(Enchantments.SILK_TOUCH), ConstantValue.exactly(1))
-                                            .withEnchantment(registrylookup.getOrThrow(Enchantments.UNBREAKING), ConstantValue.exactly(3))
-                                            .withEnchantment(registrylookup.getOrThrow(Enchantments.EFFICIENCY), ConstantValue.exactly(5))
-                                            .withEnchantment(registrylookup.getOrThrow(Enchantments.MENDING), ConstantValue.exactly(1))
+                                            .withEnchantment(registrylookup.getOrThrow(Enchantments.SILK_TOUCH), ContextIntProviders.exactly(1))
+                                            .withEnchantment(registrylookup.getOrThrow(Enchantments.UNBREAKING), ContextIntProviders.exactly(3))
+                                            .withEnchantment(registrylookup.getOrThrow(Enchantments.EFFICIENCY), ContextIntProviders.exactly(5))
+                                            .withEnchantment(registrylookup.getOrThrow(Enchantments.MENDING), ContextIntProviders.exactly(1))
                                     )
                             )
                     )
             );
         }
 
-        private static void generateIngotsBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_INGOTS, LootTable.lootTable()
+        private void generateIngotsBag() {
+            this.output.accept(Const.LootTables.BAGS_INGOTS, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(UniformGenerator.between(1, 2))
-                            .setBonusRolls(UniformGenerator.between(0, 1))
+                            .setRolls(ContextIntProviders.between(1, 2))
+                            .setBonusRolls(ContextFloatProviders.between(0, 1))
                             .add(lootItem(Items.IRON_INGOT)
                                     .setWeight(50)
                                     .apply(setCount(2, 5))
@@ -322,17 +309,17 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(UniformGenerator.between(0, 1))
+                            .setRolls(ContextIntProviders.between(0, 1))
                             .add(lootItem(Items.IRON_INGOT)
                                     .setWeight(5)
                                     .apply(setCount(1, 3))
                             )
-                            .add(TagEntry.expandTag(Tags.Items.INGOTS)
+                            .add(expandTag(Tags.Items.INGOTS)
                                     .setWeight(1)
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(lootItem(Items.COAL)
                                     .setWeight(20)
                                     .apply(setCount(5, 10))
@@ -348,10 +335,10 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private static void generateLiteracyBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_LITERACY, LootTable.lootTable()
+        private void generateLiteracyBag() {
+            this.output.accept(Const.LootTables.BAGS_LITERACY, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(UniformGenerator.between(1, 2))
+                            .setRolls(ContextIntProviders.between(1, 2))
                             .add(lootItem(Items.BOOK)
                                     .setWeight(12)
                                     .apply(setCount(2, 4))
@@ -387,10 +374,10 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private static void generateNatureBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_NATURE, LootTable.lootTable()
+        private void generateNatureBag() {
+            this.output.accept(Const.LootTables.BAGS_NATURE, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(lootItem(Items.SUGAR_CANE)
                                     .setWeight(10)
                                     .apply(setCount(1, 4))
@@ -425,7 +412,7 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(UniformGenerator.between(1, 2))
+                            .setRolls(ContextIntProviders.between(1, 2))
                             .add(lootItem(Items.CARROT)
                                     .setWeight(5)
                                     .apply(setCount(1, 4))
@@ -439,37 +426,37 @@ public class ModLootTables extends LootTableProvider {
                                     .apply(setCount(1, 2))
                             )
                             .add(
-                                    TagEntry.expandTag(Tags.Items.SEEDS)
+                                    expandTag(Tags.Items.SEEDS)
                                             .setWeight(10)
                                             .apply(setCount(1, 4))
                             )
                             .add(
-                                    TagEntry.expandTag(Tags.Items.CROPS)
+                                    expandTag(Tags.Items.CROPS)
                                             .setWeight(5)
                                             .apply(setCount(1, 4))
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(UniformGenerator.between(0, 1))
+                            .setRolls(ContextIntProviders.between(0, 1))
                             .add(
-                                    TagEntry.expandTag(ItemTags.SAPLINGS)
+                                    expandTag(ItemTags.SAPLINGS)
                                             .apply(setCount(2, 4))
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(UniformGenerator.between(0, 1))
+                            .setRolls(ContextIntProviders.between(0, 1))
                             .add(
-                                    TagEntry.expandTag(Tags.Items.FLOWERS)
+                                    expandTag(Tags.BlockItems.FLOWERS.item())
                                             .apply(setCount(2, 4))
                             )
                     )
             );
         }
 
-        private void generateNetherBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_NETHER, LootTable.lootTable()
+        private void generateNetherBag() {
+            this.output.accept(Const.LootTables.BAGS_NETHER, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(UniformGenerator.between(1, 2))
+                            .setRolls(ContextIntProviders.between(1, 2))
                             .add(lootItem(Items.NETHERRACK)
                                     .setWeight(10)
                                     .apply(setCount(3, 12))
@@ -488,7 +475,7 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(lootItem(Items.GOLD_NUGGET)
                                     .setWeight(5)
                                     .apply(setCount(8, 28))
@@ -520,8 +507,8 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private void generateOceanBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_OCEAN, LootTable.lootTable()
+        private void generateOceanBag() {
+            this.output.accept(Const.LootTables.BAGS_OCEAN, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .add(lootItem(Items.KELP)
                                     .setWeight(6)
@@ -564,29 +551,29 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private static void generatePlayerBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_PLAYER, LootTable.lootTable()
+        private void generatePlayerBag() {
+            this.output.accept(Const.LootTables.BAGS_PLAYER, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .add(lootItem(Items.GOLDEN_APPLE))
                     )
             );
         }
 
-        private static void generateSticksAndStonesBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_STICKS_AND_STONES, LootTable.lootTable()
+        private void generateSticksAndStonesBag() {
+            this.output.accept(Const.LootTables.BAGS_STICKS_AND_STONES, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(lootItem(Items.STICK)
                                     .setWeight(24)
                                     .apply(setCount(4, 8))
                             )
-                            .add(TagEntry.expandTag(Tags.Items.RODS)
+                            .add(expandTag(Tags.Items.RODS)
                                     .setWeight(1)
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
-                            .setBonusRolls(UniformGenerator.between(0, 1))
+                            .setRolls(ContextIntProviders.exactly(1))
+                            .setBonusRolls(ContextFloatProviders.between(0, 1))
                             .add(lootItem(Items.COBBLESTONE)
                                     .setWeight(36)
                                     .apply(setCount(6, 12))
@@ -615,7 +602,7 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(lootItem(Items.BONE)
                                     .setWeight(10)
                                     .apply(setCount(2, 4))
@@ -632,10 +619,10 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private static void generateDefaultBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_DEFAULT, LootTable.lootTable()
+        private void generateDefaultBag() {
+            this.output.accept(Const.LootTables.BAGS_DEFAULT, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(lootItem(Items.STICK)
                                     .apply(setCount(4))
                             )
@@ -643,10 +630,10 @@ public class ModLootTables extends LootTableProvider {
             );
         }
 
-        private static void generateTestBag(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(Const.LootTables.BAGS_TEST, LootTable.lootTable()
+        private void generateTestBag() {
+            this.output.accept(Const.LootTables.BAGS_TEST, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(lootItem(Items.IRON_INGOT)
                                     .apply(setCount(5))
                             )
@@ -660,25 +647,23 @@ public class ModLootTables extends LootTableProvider {
     }
 
     @NotNull
-    private static LootPoolSingletonContainer.Builder<?> lootItem(Item item) {
+    private static UniformContainerBase.Builder<?> lootItem(Item item) {
         return LootItem.lootTableItem(item);
     }
 
-    private static class Entities extends EntityLootSubProvider {
-        protected Entities(HolderLookup.Provider registries) {
-            super(FeatureFlags.REGISTRY.allFlags(), registries);
+    private static class Entities implements LootTableSubProvider {
+        private final LootTableSubProvider.Context output;
+
+        protected Entities(LootTableSubProvider.Context output) {
+            this.output = output;
         }
 
         @Override
-        public void generate() {
-        }
-
-        @Override
-        public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-            consumer.accept(StandardEntityGroups.BOSS.getLootTable(), LootTable.lootTable()
+        public void run() {
+            this.output.accept(StandardEntityGroups.BOSS.getLootTable(), LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .when(LootItemKilledByPlayerCondition.killedByPlayer())
-                            .setRolls(ConstantValue.exactly(2))
+                            .setRolls(ContextIntProviders.exactly(2))
                             .add(bagOfRarity(Rarity.COMMON)
                                     .setWeight(3)
                             )
@@ -693,7 +678,7 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
             );
-            consumer.accept(StandardEntityGroups.HOSTILE.getLootTable(), LootTable.lootTable()
+            this.output.accept(StandardEntityGroups.HOSTILE.getLootTable(), LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .when(LootItemKilledByPlayerCondition.killedByPlayer())
                             .add(EmptyLootItem.emptyItem()
@@ -713,7 +698,7 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
             );
-            consumer.accept(StandardEntityGroups.PEACEFUL.getLootTable(), LootTable.lootTable()
+            this.output.accept(StandardEntityGroups.PEACEFUL.getLootTable(), LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .when(LootItemKilledByPlayerCondition.killedByPlayer())
                             .add(EmptyLootItem.emptyItem()
@@ -727,7 +712,7 @@ public class ModLootTables extends LootTableProvider {
                             )
                     )
             );
-            consumer.accept(StandardEntityGroups.PLAYER.getLootTable(), LootTable.lootTable()
+            this.output.accept(StandardEntityGroups.PLAYER.getLootTable(), LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .when(LootItemKilledByPlayerCondition.killedByPlayer())
                             .add(treasureBag(Const.Bags.PLAYER))

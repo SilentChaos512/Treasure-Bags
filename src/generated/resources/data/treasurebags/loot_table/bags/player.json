@@ -8,7 +8,7 @@
           "name": "minecraft:golden_apple"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "treasurebags:bags/player"
